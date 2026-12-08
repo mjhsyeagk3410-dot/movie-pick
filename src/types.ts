@@ -20,7 +20,7 @@ export type Movie = {
   synopsis: string;
   posterUrl: string;
   rating?: number;
-  ageRating?: AgeRating;
+  ageRating: AgeRating;
   director: string;
   cast: CastMember[];
   reviews?: Review[];
@@ -39,7 +39,7 @@ export type Review = {
   reviewer: Reviwer;
   rating: number;
   content: string;
-  createAt: string;
+  createdAt: string;
   updatedAt?: string;
   likeCount: number;
   isSpoiler: boolean;
