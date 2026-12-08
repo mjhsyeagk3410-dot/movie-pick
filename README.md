@@ -19,7 +19,7 @@ Tailwind CSS
 ## 기본작업 체크사항
 
 - [x] 환경 구성 (vite, react, typescript, Tailwind CSS 설치 및 적용)
-- [] types.ts에 타입 설계 (Union 3개, 객체 타입 3개)
+- [x] types.ts에 타입 설계 (Union 3개, 객체 타입 3개)
 - [] data/movies.ts에 데이터 구성 (영화 4편 데이터)
 - [] 메인 영화의 출연진과 리뷰를 각각 3개 이상 작성
 - [] utils/movie.ts에 함수 구현 (필수 함수 3개 구현 및 매개변수, 반환 타입 명시)

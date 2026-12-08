@@ -2,7 +2,7 @@
 // Genre - 영화장르
 // AgeRating - 영화 관람 등급
 // ShowStatus - 영화 상영 상태
-export type Genre = "SF" | "Family" | "animated";
+export type Genre = "SF" | "Family" | "Animated";
 export type AgeRating = "All ages" | "Rated15" | "Restricted";
 export type ShowStatus = "Upcoming" | "Now Showing" | "Finished";
 
@@ -13,15 +13,17 @@ export type ShowStatus = "Upcoming" | "Now Showing" | "Finished";
 export type Movie = {
   id: number;
   title: string;
-  releaseDate: string;
+  releaseDate: string | null;
   runtime: number;
-  genres: string[];
+  genres: Genre[];
+  status: ShowStatus;
   synopsis: string;
   posterUrl: string;
   rating?: number;
-  ageRating?: string;
+  ageRating?: AgeRating;
   director: string;
   cast: CastMember[];
+  reviews?: Review[];
 };
 
 export type CastMember = {
@@ -34,7 +36,7 @@ export type CastMember = {
 export type Review = {
   id: number;
   movieId: number | string;
-  user: Reviwer;
+  reviewer: Reviwer;
   rating: number;
   content: string;
   createAt: string;
