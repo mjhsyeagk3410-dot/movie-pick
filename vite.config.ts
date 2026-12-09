@@ -8,7 +8,9 @@ export default defineConfig({
   server: {
     proxy: {
       // python 서버로 요청할 주소
-      "/server/api": "http//127.0.0.1:8000",
+      "/api": {
+        target: "http://127.0.0.1:8000",
+      },
     },
   },
 });
