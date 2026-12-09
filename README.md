@@ -1,4 +1,19 @@
-# [CH2] 미니 프로젝트 01 – MOVIE PICK (1차 미션) AX3기 서재홍
+# [CH2] 미니 프로젝트 01 – MOVIE PICK (2차 미션) AX3기 서재홍
+
+## 실행 방법
+
+```sh
+#1 백엔드 서버 실행 방법
+cd kant-study/assignment/frontend/movie-pick/server
+
+uv run python -m http.server 8000;
+
+#2 프론트엔드 서버 실행방법
+cd kant-study/assignment/frontend/movie-pick/
+
+npm run dev
+
+```
 
 ## 개발환경
 
@@ -10,11 +25,10 @@ Tailwind CSS
 
 ## 프로젝트 목표
 
-1. TypeScript의 Union 타입과 객체 타입을 활용하여 영화 데이터를 설계할 수 있음
-2. 함수의 매개변수 및 반환 타입을 명시할 수 있음
-3. JSX로 데이터를 화면에 표현하고 조건에 따라 스타일을 변경할 수 있음
-4. React 컴포넌트를 역할별로 분리하고 App에서 조립할 수 있음
-5. Tailwind CSS를 활용하여 반응형 레이아웃을 구성할 수 있음
+1. 영화 데이터를 Python 서버의 JSON에서 fetch로 불러오기
+2. 영화 목록 화면 + 상세화면(한 페이지 안에서 전환)
+3. 검색, 장르 필터, 찜하기 (새로고침해도 유지)
+4. 리뷰 작성 폼 (평균 평점이 바로 갱신)
 
 ## 기본작업 체크사항
 

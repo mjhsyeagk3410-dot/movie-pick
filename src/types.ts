@@ -5,6 +5,8 @@
 export type Genre = "SF" | "Family" | "Animated";
 export type AgeRating = "All ages" | "Rated15" | "Restricted";
 export type ShowStatus = "Upcoming" | "Now Showing" | "Finished";
+export type LoadStatus = "loading" | "success" | "error";
+export type ViewMode = "list" | "detail";
 
 // 객체 타입 3개
 // Movie - 영화 정보
@@ -49,4 +51,10 @@ export type Reviwer = {
   id: number | string;
   nickname: string;
   profileImageUrl?: string;
+};
+
+export type ReviewInput = {
+  nickname: string;
+  rating: number;
+  content: string;
 };
