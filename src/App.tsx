@@ -3,16 +3,22 @@ import type { Genre, LoadStatus, Movie } from "./types";
 import MovieCard from "./components/MovieCard";
 import SearchBar from "./components/SearchBar";
 import GenreFilter, { type GenreFilterValue } from "./components/GenreFilter";
+import MovieInfo from "./components/MovieInfo";
+import Synopsis from "./components/Synopsis";
+import CastList from "./components/CastList";
+import ReviewList from "./components/ReviewList";
+import { getAverageRating } from "./utils/movie";
 
 export default function App() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [keyword, setkeyword] = useState<string>("");
+  const [keyword, setKeyword] = useState<string>("");
   const [genre, setGenre] = useState<GenreFilterValue>("전체");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const normalizedkeyword = keyword.trim().toLowerCase();
+  const normalizedKeyword = keyword.trim().toLowerCase();
 
   // 불러온 영화 목록에서 실제 장르 목록 추출 (중복 제거)
   const availableGenres: Genre[] = Array.from(
@@ -21,15 +27,20 @@ export default function App() {
 
   // 화면에 보여 줄 목록은 상태로 따로 저장하지 않고 렌더링 중 계산
   const visibleMovies = movies.filter((movie) => {
-    const matcheskeyword =
-      normalizedkeyword === "" ||
-      movie.title.toLowerCase().includes(normalizedkeyword);
+    const matchesKeyword =
+      normalizedKeyword === "" ||
+      movie.title.toLowerCase().includes(normalizedKeyword);
 
     const matchesGenre =
       genre === "전체" || (movie.genres ? movie.genres.includes(genre) : false);
 
-    return matcheskeyword && matchesGenre;
+    return matchesKeyword && matchesGenre;
   });
+
+  const selectedMovie =
+    selectedId === null
+      ? null
+      : movies.find((movie) => movie.id === selectedId);
 
   const loadMovies = useCallback(async () => {
     try {
@@ -82,37 +93,72 @@ export default function App() {
       )}
 
       {status === "success" && (
-        <section className="mx-auto max-w-4xl space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h1 className="text-xl font-bold">
-              영화 목록 ({visibleMovies.length}편)
-            </h1>
-            <SearchBar keyword={keyword} onChangeKeyword={setkeyword} />
-          </div>
+        <section className="mx-auto max-w-6xl space-y-5">
+          {selectedId !== null ? (
+            !selectedMovie ? (
+              <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-800"
+                >
+                  ← 목록으로
+                </button>
+                <p className="text-sm text-slate-300">
+                  선택한 영화를 찾을 수 없습니다.
+                </p>
+              </div>
+            ) : (
+              <article className="space-y-6 rounded-xl border border-slate-800 bg-slate-900 p-6">
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:bg-slate-800"
+                >
+                  ← 목록으로
+                </button>
 
-          <GenreFilter
-            genres={availableGenres}
-            selectedGenre={genre}
-            onSelectGenre={setGenre}
-          />
-
-          {visibleMovies.length === 0 ? (
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
-              검색 결과가 없습니다
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleMovies.map((movie, index) => (
-                <MovieCard
-                  key={movie.id}
-                  movie={movie}
-                  index={index}
-                  onSelect={(id) => {
-                    console.log("선택한 영화 ID:", id);
-                  }}
+                <MovieInfo
+                  movie={selectedMovie}
+                  averageRating={getAverageRating(selectedMovie.reviews)}
                 />
-              ))}
-            </div>
+                <Synopsis synopsis={selectedMovie.synopsis} />
+                <CastList cast={selectedMovie.cast} />
+                <ReviewList reviews={selectedMovie.reviews} />
+              </article>
+            )
+          ) : (
+            <>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h1 className="text-xl font-bold">
+                  영화 목록 ({visibleMovies.length}편)
+                </h1>
+                <SearchBar keyword={keyword} onChangeKeyword={setKeyword} />
+              </div>
+
+              <GenreFilter
+                genres={availableGenres}
+                selectedGenre={genre}
+                onSelectGenre={setGenre}
+              />
+
+              {visibleMovies.length === 0 ? (
+                <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
+                  검색 결과가 없습니다
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {visibleMovies.map((movie, index) => (
+                    <MovieCard
+                      key={movie.id}
+                      movie={movie}
+                      index={index}
+                      onSelect={(id) => setSelectedId(Number(id))}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </section>
       )}
