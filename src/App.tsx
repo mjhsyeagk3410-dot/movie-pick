@@ -1,5 +1,6 @@
 import { useCallback, useState, useEffect } from "react";
 import type { LoadStatus, Movie } from "./types";
+import MovieCard from "./components/MovieCard";
 
 export default function App() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -59,21 +60,18 @@ export default function App() {
       {status === "success" && (
         <section className="mx-auto max-w-4xl space-y-4">
           <h1 className="text-xl font-bold">영화 목록 ({movies.length}편)</h1>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {movies.map((movie) => (
-              <li
+          <div className="grid gap-4 sm:grid-cols-2">
+            {movies.map((movie, index) => (
+              <MovieCard
                 key={movie.id}
-                className="rounded-lg border border-slate-800 bg-slate-900 p-4"
-              >
-                <p className="font-semibold">{movie.title}</p>
-                {movie.genres && (
-                  <p className="mt-1 text-xs text-slate-400">
-                    {movie.genres.join(" • ")}
-                  </p>
-                )}
-              </li>
+                movie={movie}
+                index={index}
+                onSelect={(id) => {
+                  console.log("선택한 영화 ID:", id);
+                }}
+              />
             ))}
-          </ul>
+          </div>
         </section>
       )}
     </div>

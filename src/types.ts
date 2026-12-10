@@ -25,7 +25,7 @@ export type Movie = {
   ageRating: AgeRating;
   director: string;
   cast: CastMember[];
-  reviews?: Review[];
+  reviews: Review[];
 };
 
 export type CastMember = {
