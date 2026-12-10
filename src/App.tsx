@@ -25,22 +25,60 @@ export default function App() {
     new Set(movies.flatMap((movie) => movie.genres ?? [])),
   );
 
-  // 화면에 보여 줄 목록은 상태로 따로 저장하지 않고 렌더링 중 계산
-  const visibleMovies = movies.filter((movie) => {
+  const selectedMovie =
+    selectedId === null
+      ? null
+      : movies.find((movie) => movie.id === selectedId);
+
+  const FAVORITES_STORAGE_KEY = "movie-pick-favorites";
+
+  function loadInitialFavoriteIds(): number[] {
+    try {
+      const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((item): item is number => typeof item === "number");
+    } catch {
+      return [];
+    }
+  }
+
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() =>
+    loadInitialFavoriteIds(),
+  );
+  const [viewTab, setViewTab] = useState<"all" | "favorites">("all");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteIds));
+    } catch {
+      // 스토리지 접근 실패 시 무시
+    }
+  }, [favoriteIds]);
+
+  const handleToggleFavorite = useCallback((movieId: number) => {
+    setFavoriteIds((prev) =>
+      prev.includes(movieId)
+        ? prev.filter((id) => id !== movieId)
+        : [...prev, movieId],
+    );
+  }, []);
+
+  const filteredMovies = movies.filter((movie) => {
     const matchesKeyword =
       normalizedKeyword === "" ||
       movie.title.toLowerCase().includes(normalizedKeyword);
-
     const matchesGenre =
       genre === "전체" || (movie.genres ? movie.genres.includes(genre) : false);
 
     return matchesKeyword && matchesGenre;
   });
 
-  const selectedMovie =
-    selectedId === null
-      ? null
-      : movies.find((movie) => movie.id === selectedId);
+  const visibleMovies =
+    viewTab === "favorites"
+      ? filteredMovies.filter((movie) => favoriteIds.includes(movie.id))
+      : filteredMovies;
 
   const loadMovies = useCallback(async () => {
     try {
@@ -153,7 +191,11 @@ export default function App() {
                       key={movie.id}
                       movie={movie}
                       index={index}
+                      isFavorite={favoriteIds.includes(movie.id)}
                       onSelect={(id) => setSelectedId(Number(id))}
+                      onToggleFavorite={(id) =>
+                        handleToggleFavorite(Number(id))
+                      }
                     />
                   ))}
                 </div>
