@@ -19,8 +19,8 @@ export default function MovieCard({
   index = 0,
   onSelect,
 }: MovieCardProps) {
-  const averageRating = getAverageRating(movie.reviews);
   const hasReviews = Array.isArray(movie.reviews) && movie.reviews.length > 0;
+  const averageRating = hasReviews ? getAverageRating(movie.reviews) : null;
   const gradientClass =
     POSTER_GRADIENTS[Math.abs(index) % POSTER_GRADIENTS.length];
 
@@ -47,7 +47,9 @@ export default function MovieCard({
               {movie.title}
             </h2>
             <span className="shrink-0 rounded bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
-              ⭐ {hasReviews ? averageRating.toFixed(1) : "평점 없음"}
+              {hasReviews && averageRating !== null
+                ? `⭐ ${averageRating.toFixed(1)}`
+                : "리뷰 없음"}
             </span>
           </div>
 
