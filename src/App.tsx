@@ -60,7 +60,7 @@ export default function App() {
       {status === "success" && (
         <section className="mx-auto max-w-4xl space-y-4">
           <h1 className="text-xl font-bold">영화 목록 ({movies.length}편)</h1>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {movies.map((movie, index) => (
               <MovieCard
                 key={movie.id}
