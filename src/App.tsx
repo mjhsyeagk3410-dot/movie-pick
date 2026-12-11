@@ -159,6 +159,10 @@ export default function App() {
                 <MovieInfo
                   movie={selectedMovie}
                   averageRating={getAverageRating(selectedMovie.reviews)}
+                  isFavorite={favoriteIds.includes(selectedMovie.id)}
+                  onToggleFavorite={() =>
+                    handleToggleFavorite(selectedMovie.id)
+                  }
                 />
                 <Synopsis synopsis={selectedMovie.synopsis} />
                 <CastList cast={selectedMovie.cast} />
@@ -168,9 +172,37 @@ export default function App() {
           ) : (
             <>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h1 className="text-xl font-bold">
-                  영화 목록 ({visibleMovies.length}편)
-                </h1>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-xl font-bold">
+                    영화 목록 ({visibleMovies.length}편)
+                  </h1>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewTab("all")}
+                      className={`rpimded=;g bprder px-3 py-1 test-xs font-medium ${
+                        viewTab === "all"
+                          ? "border-indigo-400 bg-indigo-500/20 text-indigo-200"
+                          : "border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
+                      }`}
+                    >
+                      전체
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewTab("favorites")}
+                      className={`rounded-lg border px-3 py-1 test-xs font-medium ${
+                        viewTab === "favorites"
+                          ? "border-rose-400 bg-rose-500/20 text-rose-200"
+                          : "border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
+                      }`}
+                    >
+                      찜 ({favoriteIds.length})
+                    </button>
+                  </div>
+                </div>
+
                 <SearchBar keyword={keyword} onChangeKeyword={setKeyword} />
               </div>
 
@@ -182,7 +214,9 @@ export default function App() {
 
               {visibleMovies.length === 0 ? (
                 <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center text-sm text-slate-400">
-                  검색 결과가 없습니다
+                  {viewTab === "favorites"
+                    ? "찜한 영화가 없습니다"
+                    : "검색 결과가 없습니다"}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
