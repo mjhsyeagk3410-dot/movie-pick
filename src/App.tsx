@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect } from "react";
-import type { Genre, LoadStatus, Movie } from "./types";
+import type { Genre, LoadStatus, Movie, Review, ReviewInput } from "./types";
 import MovieCard from "./components/MovieCard";
 import SearchBar from "./components/SearchBar";
 import GenreFilter, { type GenreFilterValue } from "./components/GenreFilter";
@@ -7,6 +7,7 @@ import MovieInfo from "./components/MovieInfo";
 import Synopsis from "./components/Synopsis";
 import CastList from "./components/CastList";
 import ReviewList from "./components/ReviewList";
+import ReviewForm from "./components/ReviewForm";
 import { getAverageRating } from "./utils/movie";
 
 export default function App() {
@@ -62,6 +63,30 @@ export default function App() {
       prev.includes(movieId)
         ? prev.filter((id) => id !== movieId)
         : [...prev, movieId],
+    );
+  }, []);
+  const handleAddReview = useCallback((movieId: number, input: ReviewInput) => {
+    const now = Date.now();
+    const newReview: Review = {
+      id: now,
+      movieId,
+      reviewer: {
+        id: `user-${now}`,
+        nickname: input.nickname,
+      },
+      rating: input.rating,
+      content: input.content,
+      createdAt: new Date(now).toISOString().slice(0, 10),
+      likeCount: 0,
+      isSpoiler: false,
+    };
+
+    setMovies((prev) =>
+      prev.map((movie) =>
+        movie.id === movieId
+          ? { ...movie, reviews: [...movie.reviews, newReview] }
+          : movie,
+      ),
     );
   }, []);
 
@@ -166,6 +191,11 @@ export default function App() {
                 />
                 <Synopsis synopsis={selectedMovie.synopsis} />
                 <CastList cast={selectedMovie.cast} />
+                <ReviewForm
+                  onAddReview={(input) =>
+                    handleAddReview(selectedMovie.id, input)
+                  }
+                />
                 <ReviewList reviews={selectedMovie.reviews} />
               </article>
             )
